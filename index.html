@@ -9,15 +9,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Warm Neutrals -->
-    <!-- Application Structure Plan: A tab-based single-page application. The default view is an 'Explore the Park' section with filterable cards for attractions. Additional tabs for 'Journey Through Time,' 'Shop & Dine,' and 'Plan Your Visit' (for hotels) logically group the report's content. This structure prioritizes user task-orientation (planning a visit, learning history) over the report's linear format, enhancing usability and making information discovery intuitive and efficient. -->
-    <!-- Visualization & Content Choices: History is visualized as an interactive Chart.js line chart to show progression over time; clicking points reveals details. Attractions, shops, and hotels are presented as filterable or categorized grids of cards for easy comparison. This approach uses the best interactive method for each type of content, avoiding static tables and focusing on user engagement. All visualizations are built with Chart.js or HTML/CSS via Tailwind, adhering to the NO SVG/Mermaid constraint. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background-color: #fdfcfb;
             color: #3f3c3a;
+        }
+        .nav-btn {
+            @apply text-sm font-semibold py-2 border-b-2 transition-colors duration-300;
         }
         .nav-active {
             border-bottom-color: #f59e0b;
@@ -63,10 +62,11 @@
                     <h1 class="ml-3 text-xl font-bold tracking-tight text-stone-800">Universal Studios Hollywood</h1>
                 </div>
                 <nav class="hidden md:flex space-x-4">
-                    <button data-tab="explore" class="nav-btn text-sm font-semibold py-2 border-b-2 transition-colors duration-300 nav-active">Explore</button>
-                    <button data-tab="history" class="nav-btn text-sm font-semibold py-2 border-b-2 transition-colors duration-300 nav-inactive">History</button>
-                    <button data-tab="shops" class="nav-btn text-sm font-semibold py-2 border-b-2 transition-colors duration-300 nav-inactive">Shop & Dine</button>
-                    <button data-tab="hotels" class="nav-btn text-sm font-semibold py-2 border-b-2 transition-colors duration-300 nav-inactive">Plan Your Visit</button>
+                    <button data-tab="explore" class="nav-btn nav-active">Explore</button>
+                    <button data-tab="history" class="nav-btn nav-inactive">History</button>
+                    <button data-tab="shops" class="nav-btn nav-inactive">Shop & Dine</button>
+                    <button data-tab="hotels" class="nav-btn nav-inactive">Plan Your Visit</button>
+                    <a href="https://www.universalstudioshollywood.com/" target="_blank" class="nav-btn nav-inactive">Official Site</a>
                 </nav>
                 <div class="md:hidden">
                     <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 sm:text-sm">
@@ -289,14 +289,15 @@
             }
 
             filtersContainer.addEventListener('click', (e) => {
-                if (e.target.classList.contains('filter-btn')) {
+                const clickedButton = e.target.closest('.filter-btn');
+                if (clickedButton) {
                     document.querySelectorAll('.filter-btn').forEach(btn => {
                         btn.classList.remove('filter-active');
                         btn.classList.add('filter-inactive');
                     });
-                    e.target.classList.add('filter-active');
-                    e.target.classList.remove('filter-inactive');
-                    renderAttractions(e.target.dataset.filter);
+                    clickedButton.classList.add('filter-active');
+                    clickedButton.classList.remove('filter-inactive');
+                    renderAttractions(clickedButton.dataset.filter);
                 }
             });
 
@@ -319,7 +320,11 @@
             }
 
             tabs.forEach(tab => {
-                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+                tab.addEventListener('click', () => {
+                    if (tab.dataset.tab) {
+                        switchTab(tab.dataset.tab);
+                    }
+                });
             });
 
             mobileNav.addEventListener('change', (e) => switchTab(e.target.value));
